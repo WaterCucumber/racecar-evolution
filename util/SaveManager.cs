@@ -32,7 +32,7 @@ public static class SaveManager
 
     public static bool LoadBrain(NeuralNetwork brain, string loadFile)
     {
-        if (!FileAccess.FileExists(Combine(SavePath, loadFile)))
+        if (string.IsNullOrWhiteSpace(loadFile) || !FileAccess.FileExists(Combine(SavePath, loadFile)))
         {
             GD.Print("File of the save is not found. Neural network begins with random weights.");
             return false;

@@ -57,17 +57,6 @@ public abstract partial class Entity : CharacterBody2D
         }
 
         Init();
-
-        // Visuals
-        if(_genome != null)
-        {
-            int color = (int)_genome.Property[PropertyType.Color];
-            byte r = (byte)((color >> 16) & 0xFF); 
-            byte g = (byte)((color >> 8) & 0xFF);  
-            byte b = (byte)(color & 0xFF);  
-            Modulate = Color.Color8(r, g, b);
-            _path.Modulate = Modulate;
-        }
     }
 
     protected virtual void Init() {}
@@ -104,18 +93,18 @@ public abstract partial class Entity : CharacterBody2D
         }
     }
 
-    protected void Move(float delta, float xSpeed, float ySpeed)
+    protected void Move(float delta, float throttle, float steering)
     {
-        _targetSpeed = (float)xSpeed * MaxSpeed;
+        _targetSpeed = throttle * Virtual.Agent.PhysicsParameters.MaxSpeed;
 
         Vector2 localForward = Vector2.FromAngle(Rotation);
-        Velocity = Velocity.MoveToward(localForward * _targetSpeed, (float)delta * Acceleration);
+        Velocity = Velocity.MoveToward(localForward * _targetSpeed, (float)delta * Virtual.Agent.PhysicsParameters.Acceleration);
 
         float currentForwardSpeed = Velocity.Dot(localForward);
-        float wheelAngleRadians = (float)ySpeed * MaxAngularVelocity;
-        float deltaRotation = currentForwardSpeed * Mathf.Tan(wheelAngleRadians) * RotationAcceleration * (float)delta;
-
-        Rotation += deltaRotation;
+        float wheelAngleRad = steering * Virtual.Agent.PhysicsParameters.MaxAngularVelocity;
+        
+        Rotation += currentForwardSpeed * Mathf.Tan(wheelAngleRad) * delta * Virtual.Agent.PhysicsParameters.RotationAcceleration;
+        
         MoveAndSlide();
     }
 

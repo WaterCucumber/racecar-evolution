@@ -13,6 +13,4 @@ public class NeuralNetworkData
     public double[][] WeightsHO { get; set; }
     public double[] BiasH { get; set; }
     public double[] BiasO { get; set; }
-
-    public int Generation { get; set; } = 0;
 }

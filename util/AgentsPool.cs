@@ -49,7 +49,6 @@ public class AgentsPool
 
         if(_processingAgents == 0)
         {
-            GD.Print(_processingAgents);
             AllAgentsStopped?.Invoke();
         }
     }

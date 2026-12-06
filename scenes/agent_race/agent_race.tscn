@@ -11,7 +11,6 @@ script = ExtResource("1_3ry4a")
 
 [node name="RaceManager" type="Node2D" parent="." unique_id=1512679301]
 script = ExtResource("2_3ry4a")
-_loadFiles = PackedStringArray("best_brain.json", "best_brain_temp.json", "best_brain-T.json", "best_brain-temp.json", "evoluted-T-0.json")
+_loadFiles = PackedStringArray("R-0.json")
 
-[node name="LogUI" parent="." unique_id=1104546606 node_paths=PackedStringArray("_manager") instance=ExtResource("3_eqvr3")]
-_manager = NodePath("")
+[node name="LogUI" parent="." unique_id=1104546606 instance=ExtResource("3_eqvr3")]

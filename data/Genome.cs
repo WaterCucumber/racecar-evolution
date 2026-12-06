@@ -1,23 +1,24 @@
 using System;
 using Godot;
-using Godot.Collections;
 
 namespace Simulation.Data;
 
-[GlobalClass]
-public partial class Genome : Resource
+
+public class Genome
 {
-    [Export] public Dictionary<PropertyType, float> Property = new()
-    {
-        { PropertyType.Color, 0xFFFFFF }
-    };
+    public uint Id { get; private set; }
     public NeuralNetwork Brain { get; private set; }
-    private static readonly Random _random = new();
+    public double Fitness { get; set; }
 
 
     public Genome()
     {
         Initialize();
+    }
+    public Genome(ref uint id) : this()
+    {
+        Id = id;
+        id++;
     }
     public Genome(NeuralNetwork neuralNetwork)
     {
@@ -26,47 +27,23 @@ public partial class Genome : Resource
 
     public void Initialize()
     {
-        Brain = new(8, 6, 2);
-        
-        int color = (int)Property[PropertyType.Color];
-        byte r = (byte)(((color >> 16) & 0xFF) * _random.NextDouble()); 
-        byte g = (byte)(((color >> 8) & 0xFF) * _random.NextDouble());  
-        byte b = (byte)((color & 0xFF) * _random.NextDouble());  
-        Property[PropertyType.Color] = (r << 16) + (g << 8) + b;
+        Brain = new(5, 6, 3);
     }
 
     public Genome Clone()
     {
         return new()
         {
-            Property = Property.Duplicate(),
+            Id = Id,
             Brain = Brain.Clone()
         };
     }
 
-    public void Mutate(double rate)
-    {
-        foreach (var keyValuePair in Property)
-        {
-            Property[keyValuePair.Key] *= _random.NextSingle() * 0.5f + 0.5f;
-        }
-        int color = (int)Property[PropertyType.Color];
-        byte r = (byte)(((color >> 16) & 0xFF) + 256 * rate * _random.NextDouble()); 
-        byte g = (byte)(((color >> 8) & 0xFF) + 256 * rate * _random.NextDouble());  
-        byte b = (byte)((color & 0xFF) + 256 * rate * _random.NextDouble());  
-        Property[PropertyType.Color] = (r << 16) + (g << 8) + b;
-        Brain.Mutate(rate);
-        Brain.Data.Generation++;
-    }
+    public void Mutate(double rate) => Brain.Mutate(rate);
 
-    public Genome BlendCrossover(Genome anotherGen, double alpha = 0.5)
+    public Genome BlendCrossover(Genome anotherGen, ref uint newId, double alpha = 0.5)
     {
-        Genome child = new();
-
-        foreach (var keyValuePair in Property)
-        {
-            child.Property[keyValuePair.Key] = (Property[keyValuePair.Key] + anotherGen.Property[keyValuePair.Key]) / 2;
-        }
+        Genome child = new(ref newId);
 
         // Weight input->hidden blend
         BlendMatrix(Brain.Data.WeightsIH, anotherGen.Brain.Data.WeightsIH, child.Brain.Data.WeightsIH, alpha);
@@ -77,7 +54,6 @@ public partial class Genome : Resource
         // Bias blend
         BlendVector(Brain.Data.BiasH, anotherGen.Brain.Data.BiasH, child.Brain.Data.BiasH, alpha);
         BlendVector(Brain.Data.BiasO, anotherGen.Brain.Data.BiasO, child.Brain.Data.BiasO, alpha);
-
         return child;
     }
 
@@ -111,13 +87,6 @@ public partial class Genome : Resource
         double lowerBound = min - range * alpha;
         double upperBound = max + range * alpha;
 
-        return lowerBound + _random.NextDouble() * (upperBound - lowerBound);
+        return lowerBound + Random.Shared.NextDouble() * (upperBound - lowerBound);
     }
 }
-
-
-public enum PropertyType
-{
-    Color
-}
-

@@ -9,8 +9,6 @@ public class NeuralNetwork
     public NeuralNetworkData Data { get; private set; }
     public string Id { get; private set; }
 
-    private static readonly Random _random = new();
-
     public NeuralNetwork(int inputSize, int hiddenSize, int outputSize)
     {
         Data = new()
@@ -95,11 +93,11 @@ public class NeuralNetwork
         {
             m[i] = new double[cols];
             for (int j = 0; j < cols; j++)
-                m[i][j] = xavierRange * (_random.NextDouble() * 2 - 1);
+                m[i][j] = xavierRange * (Random.Shared.NextDouble() * 2 - 1);
         }
         return m;
     }
-    private static double[] InitVector(int size) => [.. Enumerable.Range(0, size).Select(_ => _random.NextDouble() * 2 - 1)];
+    private static double[] InitVector(int size) => [.. Enumerable.Range(0, size).Select(_ => Random.Shared.NextDouble() * 2 - 1)];
     private static double XavierRange(int rows) => 1.0 / Math.Sqrt(rows);
     #endregion
     
@@ -137,15 +135,15 @@ public class NeuralNetwork
         {
             for (int j = 0; j < m[i].Length; j++)
             {
-                if (_random.NextDouble() < rate)
+                if (Random.Shared.NextDouble() < rate)
                 {
-                    if(_random.NextDouble() < 0.15d)
+                    if(Random.Shared.NextDouble() < 0.15d)
                     {
-                        m[i][j] = (_random.NextDouble() * 2 - 1) * xavierRange;
+                        m[i][j] = (Random.Shared.NextDouble() * 2 - 1) * xavierRange;
                     }
                     else
                     {
-                        m[i][j] += (_random.NextDouble() * 2 - 1) * 0.5;
+                        m[i][j] += (Random.Shared.NextDouble() * 2 - 1) * 0.5;
                     }
                 }
             }
@@ -155,15 +153,15 @@ public class NeuralNetwork
     {
         for (int i = 0; i < v.Length; i++)
         {
-            if (_random.NextDouble() < rate)
+            if (Random.Shared.NextDouble() < rate)
             {
-                if(_random.NextDouble() < 0.15d)
+                if(Random.Shared.NextDouble() < 0.15d)
                 {
-                    v[i] = _random.NextDouble() * 4 - 2;
+                    v[i] = Random.Shared.NextDouble() * 4 - 2;
                 }
                 else
                 {
-                    v[i] += (_random.NextDouble() * 2 - 1) * 0.5;
+                    v[i] += (Random.Shared.NextDouble() * 2 - 1) * 0.5;
                 }
             }
         }

@@ -9,8 +9,32 @@ namespace Simulation.Util;
 
 public static class PopulationEvolutionist
 {
-    private static readonly Random _random = new();
+    public static Genome[] GetStartGenomes(int population, string loadFile, ref uint uid)
+    {
+        var gens = new Genome[population];
+        if (string.IsNullOrWhiteSpace(loadFile))
+        {
+            for (var i = 0; i < gens.Length; i++)
+            {
+                gens[i] = new(ref uid);
+            }
+        }
+        else
+        {
+            gens[0] = new(ref uid);
+            bool hasSavedBrain = SaveManager.LoadBrain(gens[0].Brain, loadFile);
 
+            if (hasSavedBrain)
+            {
+                for (int i = 1; i < population; i++)
+                {
+                    gens[i] = gens[0].Clone();
+                    gens[i].Mutate(0.2);
+                }
+            }
+        }
+        return gens;
+    }
     public static Genome[] GetStartGenomes(int population, string loadFile)
     {
         var gens = new Genome[population];
@@ -41,12 +65,12 @@ public static class PopulationEvolutionist
             result[i] = population[i].GetGenome();
         }
         
+        uint id = 0;
         for (var i = eliteLength; i < result.Length; i++)
         {
             var p1 = SelectParent(population).GetGenome();
             var p2 = SelectParent(population).GetGenome();
-
-            var child = p1.BlendCrossover(p2);
+            var child = p1.BlendCrossover(p2, ref id);
             child.Mutate(mutationRate);
             result[i] = child;
         }
@@ -60,7 +84,7 @@ public static class PopulationEvolutionist
 
         for (var i = 0; i < a.Length; i++)
         {
-            a[i] = population[_random.Next(topParents)];
+            a[i] = population[Random.Shared.Next(topParents)];
         }
 
         return a.MaxBy(a => a.Scoring.GetFitness());

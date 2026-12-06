@@ -11,7 +11,7 @@ script = ExtResource("1_8fcpc")
 
 [node name="EvolutionManager" type="Node2D" parent="." unique_id=275641612]
 script = ExtResource("1_h4ypv")
-_saveFile = "updatedcar1-best-brain.json"
-_loadFile = ""
+_saveFile = "updatedcar0-best-brain.json"
+_loadFile = "M-0.json"
 
 [node name="LogUI" parent="." unique_id=1104546606 instance=ExtResource("2_h4ypv")]
